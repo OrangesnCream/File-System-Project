@@ -54,7 +54,9 @@ typedef struct VCB{
 	uint64_t block_size;  // Size of each block
 	uint64_t bitmap_block;  // Block number of the bitmap
 	uint64_t root_dir_block; // Block number of the root directory
-
+	uint64_t total_free_blocks;
+	uint64_t first_free_block;
+	uint64_t last_free_block
 }VCB;
 
 
@@ -136,7 +138,8 @@ int initializeVCB(VCB* vcb, uint64_t file_system_size, uint64_t size_of_block) {
 
 // Allocating free space 
 int allocateSpace(VCB* vcb, uint64_t blocks_required) {
-    if (!vcb || blocks_required == 0 || vcb->total_free_blocks < blocks_required) return -1; // error handling
+    if (!vcb || blocks_required == 0 || vcb->total_free_blocks < blocks_required) 
+	    return -1; // error handling
 
     uint64_t allocated_block_start = vcb->first_free_block;
 
