@@ -41,37 +41,8 @@
  * 
  * */
 
-typedef struct DirectoryEntry{
-	char name[256];		// Name of the file or directory
-	uint64_t blockNum;  // Block Number where the file or directory starts
-
-}DirectoryEntry;
-
-#define MAX_DIR_ENTRIES (blockSize / sizeof(DirectoryEntry))
-
-typedef struct VCB{
-	uint64_t fs_size;  // Size of the file system
-	uint64_t block_size;  // Size of each block
-	uint64_t bitmap_block;  // Block number of the bitmap
-	uint64_t root_dir_block; // Block number of the root directory
-	uint64_t total_free_blocks;
-	uint64_t first_free_block;
-	uint64_t last_free_block
-}VCB;
 
 
-void initRootDirectory(uint64_t blockPosition, uint64_t blockSize) {
-    DirectoryEntry rootDir[MAX_DIR_ENTRIES]; // Array to represent the root directory entries
-
-    // Initialize all entries to be empty
-    for (int i = 0; i < MAX_DIR_ENTRIES; i++) {
-        rootDir[i].name[0] = '\0';          // Set the name to an empty string
-        rootDir[i].blockNum = 0;            // Set the blockNum to an invalid value
-    }
-
-    // Write the initialized root directory to the disk
-    LBAwrite(rootDir, 1, blockPosition);
-}
 
 
 
@@ -106,10 +77,10 @@ int initFileSystem (uint64_t numberOfBlocks, uint64_t blockSize)
         return -1;
     }
 
-     //printf("Initializing Root Directory\n");
+     printf("Initializing Root Directory\n");
     // Initialize the root directory
-    initRootDirectory(ROOT_DIR_POSITION, blockSize);
-
+    int rootLocation=initRootDir(2,NULL, blockSize,&vcb);
+    printf("\n%d\n",rootLocation);
     //printf("File System Initialization Complete\n");
     return 0;  // Successful initialization
 }
@@ -135,6 +106,51 @@ int initializeVCB(VCB* vcb, uint64_t file_system_size, uint64_t size_of_block) {
 
     return 0;  // success indication
 }
+
+
+
+
+
+int initRootDir(int defaultEntries,DirectoryEntry *parent,uint64_t blockSize,VCB* vcb){
+	int bytesNeeded=defaultEntries*sizeof(DirectoryEntry);
+	int blocksNeeded=(bytesNeeded+(blockSize-1))/blockSize;
+	bytesNeeded=blocksNeeded*blockSize;
+	int actualDirEntries=bytesNeeded/sizeof(DirectoryEntry);
+	DirectoryEntry* dir=malloc(bytesNeeded);
+	//free space function
+	int startBlock=allocateSpace(vcb, blocksNeeded); 
+	for(int i=0;i<actualDirEntries;i++){
+		dir[i].name[0]='\0';
+	}
+	strcpy(dir[0].name,".");
+	dir[0].Size=actualDirEntries*sizeof(DirectoryEntry);
+	dir[0].location=startBlock;
+	dir[0].type=TYPE_DIRECTORY;
+	time_t t =time(NULL);
+	dir[0].creation_time=t;
+	dir[0].accessed=t;
+	dir[0].modified=t;
+	DirectoryEntry *p=&dir[0];
+	if (parent!=NULL){
+		p=parent;
+	}else{
+		p=&dir[0];
+	}
+	strcpy(dir[1].name,"..");
+	dir[1].Size=p->Size;
+	dir[1].location=p->location;//check for problems
+	dir[1].type=p->type;
+	dir[1].creation_time=p->creation_time;
+	dir[1].modified=p->modified;
+	dir[1].accessed=p->accessed;
+
+	LBAwrite(dir,blocksNeeded,startBlock);
+	free(dir);
+
+
+	return startBlock;
+}
+
 
 // Allocating free space 
 int allocateSpace(VCB* vcb, uint64_t blocks_required) {
