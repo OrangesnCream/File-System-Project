@@ -18,3 +18,17 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+//don't change this file without warning ahead of time on discord
+
+//fs_isFile
+//fs_isDir
+//fs_mkdir
+int fs_isFile(char * filename){
+
+}	//return 1 if file, 0 otherwise
+int fs_isDir(char * pathname){
+
+}	//return 1 if directory, 0 otherwise
+int fs_mkDir(char * pathname){
+
+}
