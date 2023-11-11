@@ -22,7 +22,7 @@
 #include <errno.h>
 
 // Global variable to store the current working directory path
-//char currentWorkingDir[PATH_MAX] = "/";
+char currentWorkingDir[PATH_MAX] = "/";
 extern VCB myVCB;
 
 
@@ -30,35 +30,6 @@ extern VCB myVCB;
 int fs_isDir(const char *pathname) {
 
 	return 1;
-}
-
-DirectoryEntry* findDirectoryEntry(const char *pathname) {
-    // First, we need to load the root directory from disk.
-    // The root directory's location is stored in the VCB.
-    DirectoryEntry* rootDir = malloc(myVCB.block_size);
-    if (rootDir == NULL) {
-        perror("Error allocating memory for root directory");
-        return NULL;
-    }
-
-    if (LBAread(rootDir, 1, myVCB.root_dir_block) == -1) {
-        printf("Error reading root directory from disk\n");
-        free(rootDir);
-        return NULL;
-    }
-
-    // Now we need to iterate over the entries in the root directory.
-    int numEntries = myVCB.block_size / sizeof(DirectoryEntry);
-    for (int i = 0; i < numEntries; i++) {
-        if (strcmp(rootDir[i].name, pathname) == 0) {
-
-            return &rootDir[i];
-        }
-    }
-
-    // If we get here, the entry was not found in the root directory.
-    free(rootDir);
-    return NULL;
 }
 
 // fs_setcwd 
