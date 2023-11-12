@@ -109,6 +109,9 @@ int initRootDir(int ,DirectoryEntry*,uint64_t,VCB* );
 int initializeVCB(VCB*, uint64_t, uint64_t);
 int deallocateSpace(VCB*, uint64_t , uint64_t);
 
+DirectoryEntry* rootDirectory=NULL;
+VCB vcb;
+
 
 
 
