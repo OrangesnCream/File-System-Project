@@ -91,10 +91,13 @@ int ParsePath(char* path,ppInfo* ppi){
 
 }
 bool isADirectory(DirectoryEntry* child){
-    //fill later
-    return false;
+    if(child->type!=TYPE_DIRECTORY ){
+        return false;
+    }
+    DirectoryEntry* buffer=malloc(sizeof(DirectoryEntry));
+    LBAread
 }
-DirectoryEntry LoadDir(DirectoryEntry* child){
+DirectoryEntry* LoadDir(DirectoryEntry* child){
     //fill later
 
 }
