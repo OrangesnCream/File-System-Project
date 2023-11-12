@@ -18,7 +18,7 @@
 #include <unistd.h>
 #include <time.h>
 #include <stdbool.h>
-
+#include <sys/stat.h>
 #include "b_io.h"
 
 #include <dirent.h>

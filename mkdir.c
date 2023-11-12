@@ -35,14 +35,18 @@ int fs_mkDir(char * pathname, mode_t mode){
 }
 int ParsePath(char* path,ppInfo* ppi){
     char* saveptr;
+    //error checks 
     if (path == NULL)
 		return(-1);
 	if (ppi == NULL)
 		return(-1);
+
 	DirectoryEntry* startdir;
     if(path[0]=='/'){
+        //checking for root 
         startdir=rootDirectory;
     }else{
+        //if not root then relative
         startdir=cwd;
     }
     DirectoryEntry* parent;
@@ -70,16 +74,30 @@ int ParsePath(char* path,ppInfo* ppi){
         if(index==-1){
             return -2;
         }
-        if(){}
-
+        if(!isADirectory(&(parent[index]))){
+            return -2;
+        }
+        DirectoryEntry* temp=LoadDir(&(parent[index]));
+        if(temp==NULL){
+            return -3;
+        }
+        if(parent!=startdir){
+            free(parent);
+        }
+        parent=temp;
+        token1=token2;
+        //end of loop
     }
 
 }
 bool isADirectory(DirectoryEntry* child){
-
+    //fill later
     return false;
 }
-    
+DirectoryEntry LoadDir(DirectoryEntry* child){
+    //fill later
+
+}
 int FindEntryInDir(DirectoryEntry* parent, char* name){
     if (parent == NULL) return -1;
 	if (name == NULL) return -1;
