@@ -112,8 +112,16 @@ enum FileType GetType(DirectoryEntry* child){
     return child->type;
 }
 DirectoryEntry* LoadDir(DirectoryEntry* child){
-    //fill later
-
+    int bytesNeeded=child->Size;
+	int blocksNeeded=(bytesNeeded+(vcb.block_size-1))/vcb.block_size;
+    DirectoryEntry* buffer=malloc( blocksNeeded*vcb.block_size);
+    if(blocksNeeded!=LBAread(buffer,blocksNeeded,child->location)){
+        exit(EXIT_FAILURE);
+    }
+    DirectoryEntry* result=malloc(bytesNeeded);
+    memmove(result,buffer,bytesNeeded);
+    free(buffer);
+    return result;
 }
 int FindEntryInDir(DirectoryEntry* parent, char* name){
     if (parent == NULL) return -1;
