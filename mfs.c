@@ -25,19 +25,12 @@
 char currentWorkingDir[PATH_MAX] = "/";
 extern VCB myVCB;
 
-
-// Function to check if a path is a directory - need implementation!
-int fs_isDir(const char *pathname) {
-
-	return 1;
-}
-
 // fs_setcwd 
 int fs_setcwd(char *pathname) {
 	if (fs_isDir(pathname)) {
 		strncpy(currentWorkingDir, pathname, PATH_MAX);
 		currentWorkingDir[PATH_MAX - 1] = '\0'; // Ensure null termination
-		retrun 0;
+		return 0;
 	}else {
 		printf("Error: Path is not a directory\n");
 		return -1;

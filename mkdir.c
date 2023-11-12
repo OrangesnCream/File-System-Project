@@ -33,5 +33,13 @@ int fs_mkDir(char * pathname, mode_t mode){
     return -1;
 }
 int ParsePath(char* path,ppInfo* ppi){
+    if (path == NULL)
+		return(-1);
+	if (ppi == NULL)
+		return(-1);
+	DirectoryEntry* startdir;
+    if(path[0]=='/'){
+        startdir=
+    }
 
 }

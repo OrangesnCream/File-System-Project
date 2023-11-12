@@ -31,21 +31,6 @@
 #define ROOT_DIR_POSITION 2
 
 
-/* This is not the final DirectoryEntry, if you guys have some ideas,
- * add them here. I saw Luis added these components in his codes.
- *
- * time_t creation_time;  // Timestamp of file creation
- * time_t modified;	//last modified
- * time_t accessed;	//last accessed
- * int location;	//location of file
- * 
- * */
-
-
-
-
-
-
 int initFileSystem (uint64_t numberOfBlocks, uint64_t blockSize)
 	{
 	printf ("Initializing File System with %ld blocks with a block size of %ld\n", numberOfBlocks, blockSize);
@@ -79,7 +64,7 @@ int initFileSystem (uint64_t numberOfBlocks, uint64_t blockSize)
 
      printf("Initializing Root Directory\n");
     // Initialize the root directory
-    int rootLocation=initRootDir(2,NULL, blockSize,&vcb);
+    rootLocation=initRootDir(2,NULL, blockSize,&vcb);
     printf("\n%d\n",rootLocation);
     //printf("File System Initialization Complete\n");
     return 0;  // Successful initialization
