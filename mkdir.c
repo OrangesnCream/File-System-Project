@@ -74,7 +74,7 @@ int ParsePath(char* path,ppInfo* ppi){
         if(index==-1){
             return -2;
         }
-        if(!isADirectory(&(parent[index]))){
+        if(GetType(&(parent[index]))!=TYPE_DIRECTORY){
             return -2;
         }
         DirectoryEntry* temp=LoadDir(&(parent[index]));
@@ -90,12 +90,26 @@ int ParsePath(char* path,ppInfo* ppi){
     }
 
 }
-bool isADirectory(DirectoryEntry* child){
-    if(child->type!=TYPE_DIRECTORY ){
-        return false;
+int fs_isFile(char * filename){
+    ppInfo* dirInfo=malloc(sizeof(ppInfo));
+    int result=ParsePath(filename,dirInfo);
+    if(dirInfo->index==-1){
+        exit(EXIT_SUCCESS);
     }
-    DirectoryEntry* buffer=malloc(sizeof(DirectoryEntry));
-    LBAread
+    return (GetType(&dirInfo->parent[dirInfo->index])==TYPE_FILE);
+
+}//return 1 if file, 0 otherwise
+int fs_isDir(char * pathname){
+    ppInfo* dirInfo=malloc(sizeof(ppInfo));
+    int result=ParsePath(pathname,dirInfo);
+    if(dirInfo->index==-1){
+        exit(EXIT_SUCCESS);
+    }
+    return (GetType(&dirInfo->parent[dirInfo->index])==TYPE_DIRECTORY);
+    
+}//return 1 if dir, 0 otherwise
+enum FileType GetType(DirectoryEntry* child){
+    return child->type;
 }
 DirectoryEntry* LoadDir(DirectoryEntry* child){
     //fill later

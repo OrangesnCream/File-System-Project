@@ -82,8 +82,8 @@ typedef struct{
 //mkdir helpers
 int ParsePath(char* pathname,ppInfo* ppi);
 int FindEntryInDir(DirectoryEntry* parent, char* name);
-bool isADirectory(DirectoryEntry* child);
-DirectoryEntry LoadDir(DirectoryEntry* child);
+enum FileType GetType(DirectoryEntry* child);
+DirectoryEntry* LoadDir(DirectoryEntry* child);
 
 int rootLocation;
 // This is the strucutre that is filled in from a call to fs_stat
