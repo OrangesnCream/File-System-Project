@@ -18,6 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
+
 //don't change this file without warning ahead of time on discord
 
 //fs_isFile
@@ -33,13 +34,63 @@ int fs_mkDir(char * pathname, mode_t mode){
     return -1;
 }
 int ParsePath(char* path,ppInfo* ppi){
+    char* saveptr;
     if (path == NULL)
 		return(-1);
 	if (ppi == NULL)
 		return(-1);
 	DirectoryEntry* startdir;
     if(path[0]=='/'){
-        startdir=
+        startdir=rootDirectory;
+    }else{
+        startdir=cwd;
     }
+    DirectoryEntry* parent;
+    char* token1 = strtok_r(path,"/",&saveptr);
+    if (token1 == NULL){
+		{
+			if(strcmp(path,"/") == 0) 
+			{
+				ppi->parent = parent;
+				ppi->index = -1;
+				ppi->lastElement = NULL;
+				return (0);
+			}
+			return (-1);
+		}
+    }
+    while(token1!=NULL){
+        int index=FindEntryInDir(parent,token1);
+        char* token2=strtok_r(NULL,"/",saveptr);
+        if(token2==NULL){
+            ppi->parent=parent;
+            ppi->index=index;
+            ppi->lastElement=strdup(token1);
+        }
+        if(index==-1){
+            return -2;
+        }
+        if(){}
+
+    }
+
+}
+bool isADirectory(DirectoryEntry* child){
+
+    return false;
+}
+    
+int FindEntryInDir(DirectoryEntry* parent, char* name){
+    if (parent == NULL) return -1;
+	if (name == NULL) return -1;
+	int MaxEntries = (parent->Size) / sizeof(DirectoryEntry);
+    for(int i=0; i<MaxEntries;i++){
+        int x=strcmp(parent[i].name,name);
+        if(x==0){
+            return i;
+        }
+    }
+    return -1;
+
 
 }

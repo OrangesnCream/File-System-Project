@@ -110,6 +110,7 @@ int initializeVCB(VCB*, uint64_t, uint64_t);
 int deallocateSpace(VCB*, uint64_t , uint64_t);
 
 DirectoryEntry* rootDirectory=NULL;
+DirectoryEntry* cwd=NULL;//placeholder for parsepath test 
 VCB vcb;
 
 
