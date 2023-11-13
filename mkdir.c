@@ -24,13 +24,13 @@
 //fs_isFile
 //fs_isDir
 //fs_mkdir
-int fs_isFile(char * filename){
-    return -1;
-}	//return 1 if file, 0 otherwise
-int fs_isDir(char * pathname){
-    return -1;
-}	//return 1 if directory, 0 otherwise
 int fs_mkDir(char * pathname, mode_t mode){
+    ppInfo* dirInfo=malloc(sizeof(ppInfo));
+    int infoStatus=ParsePath(pathname,dirInfo);
+    if(dirInfo->index!=-1){
+        exit(EXIT_FAILURE);
+    }
+
     return -1;
 }
 int ParsePath(char* path,ppInfo* ppi){
@@ -70,6 +70,7 @@ int ParsePath(char* path,ppInfo* ppi){
             ppi->parent=parent;
             ppi->index=index;
             ppi->lastElement=strdup(token1);
+            return 0;
         }
         if(index==-1){
             return -2;
