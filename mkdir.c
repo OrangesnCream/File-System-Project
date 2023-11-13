@@ -121,6 +121,7 @@ DirectoryEntry* LoadDir(DirectoryEntry* child){
     DirectoryEntry* result=malloc(bytesNeeded);
     memmove(result,buffer,bytesNeeded);
     free(buffer);
+    //result freed by user 
     return result;
 }
 int FindEntryInDir(DirectoryEntry* parent, char* name){

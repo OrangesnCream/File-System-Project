@@ -40,8 +40,7 @@ int initFileSystem (uint64_t numberOfBlocks, uint64_t blockSize)
     
     vcb.fs_size = numberOfBlocks * blockSize;
     vcb.block_size = blockSize;
-    vcb.bitmap_block = BITMAP_POSITION;
-    vcb.root_dir_block = ROOT_DIR_POSITION;
+   
 
     //printf("Writing Volume to disk\n"); 
     // Write the block to disk
@@ -64,7 +63,9 @@ int initFileSystem (uint64_t numberOfBlocks, uint64_t blockSize)
 
      printf("Initializing Root Directory\n");
     // Initialize the root directory
-    rootLocation=initRootDir(2,rootDirectory, blockSize,&vcb);
+    rootLocation=initRootDir(9,rootDirectory, blockSize,&vcb);
+    vcb.bitmap_block = BITMAP_POSITION;
+    vcb.root_dir_block = rootLocation;
     printf("\n%d\n",rootLocation);
     //printf("File System Initialization Complete\n");
     return 0;  // Successful initialization
