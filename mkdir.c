@@ -139,3 +139,81 @@ int FindEntryInDir(DirectoryEntry* parent, char* name){
 
 
 }
+
+fdDir * fs_opendir(const char *pathname) {
+    // Use ParsePath to handle the path parsing and directory loading
+    ppInfo dirInfo;
+    int parseResult = ParsePath((char *)pathname, &dirInfo);
+    if (parseResult != 0) {
+        printf("Error parsing path\n");
+        return NULL;
+    }
+
+    // Check if the directory exists
+    if (fs_isDir((char *)pathname) == 0) {
+        printf("Directory does not exist\n");
+        return NULL;
+    }
+
+    // Allocate and initialize the fdDir structure
+    fdDir *dirp = (fdDir *)malloc(sizeof(fdDir));
+    if (dirp == NULL) {
+        printf("Memory allocation for fdDir failed\n");
+        return NULL;
+    }
+
+    // Initialize the fdDir structure with the directory info
+    dirp->dirEntryPosition = 0;
+    DirectoryEntry* loadedDir = LoadDir(dirInfo.parent);
+    if (loadedDir == NULL) {
+        free(dirp);
+        printf("Loading the directory failed\n");
+        return NULL;
+    }
+
+    return dirp;
+}
+
+struct fs_diriteminfo *fs_readdir(fdDir *dirp) 
+{
+    if (dirp == NULL) {
+        printf("Invalid directory pointer\n");
+        return NULL;
+    }
+
+    // Check if we are at the end of the directory
+    if (dirp->dirEntryPosition >= dirp->d_reclen) {
+        // Reset the position for the next call to opendir
+        dirp->dirEntryPosition = 0;
+        return NULL;
+    }
+
+    struct fs_diriteminfo *dirEntry = &(dirp->di[dirp->dirEntryPosition]);
+
+    // Increment the position for the next call to readdir
+    dirp->dirEntryPosition++;
+
+    // Return the current directory entry
+    return dirEntry;
+}
+
+
+int fs_closedir(fdDir *dirp)
+{
+    if (dirp == NULL) {
+        return -1;
+    }
+
+    // Free any allocated memory for the directory entries if needed
+    if (dirp->di != NULL) {
+        free(dirp->di); 
+        dirp->di = NULL;
+    }
+
+    // Free the fdDir structure itself
+    free(dirp);
+
+    // Return success
+    return 0;
+}
+
