@@ -84,6 +84,7 @@ int ParsePath(char* pathname,ppInfo* ppi);
 int FindEntryInDir(DirectoryEntry* parent, char* name);
 enum FileType GetType(DirectoryEntry* child);
 DirectoryEntry* LoadDir(DirectoryEntry* child);
+int findUserEntry(DirectoryEntry* parent);
 
 int rootLocation;
 // This is the strucutre that is filled in from a call to fs_stat

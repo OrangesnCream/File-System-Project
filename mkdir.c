@@ -24,14 +24,96 @@
 //fs_isFile
 //fs_isDir
 //fs_mkdir
+int findUnusedEntry(DirectoryEntry *parent ){
+    //returns index
+    int found=-1;
+    int originalsize=parent->Size/sizeof(DirectoryEntry);
+    for(int i=0;i<originalsize;i++){
+		if(parent[i].name[0]!='\0'){
+            continue;
+        }
+        found=i;
+        break;
+	}
+    if(found==-1){
+    // If there is no space then add more
+    int newSize=(originalsize+sizeof(DirectoryEntry));
+    //init a new directory array
+     DirectoryEntry* dir=malloc(newSize);
+    int blocksNeeded=((newSize)+(vcb.block_size-1))/vcb.block_size;
+	int startBlock=allocateSpace(&vcb, blocksNeeded); 
+    memcpy(dir,parent,originalsize);// Copy parent
+    //update new array
+    time_t t =time(NULL);
+	dir[0].accessed=t;
+	dir[0].modified=t;
+    dir[0].location=startBlock;
+    //set index for new space found
+    found=newSize/sizeof(DirectoryEntry);
+    //change the location of the parent dir in its parent to new location
+    DirectoryEntry* grandParent=LoadDir(&(dir[1]));
+    for(int i=0;i<grandParent->Size;i++){
+        if(grandParent[i].location==parent[0].location){
+            grandParent[i].location=startBlock;
+        }
+	}
+    LBAwrite(grandParent,grandParent->Size/vcb.block_size,grandParent->location);
+    free(grandParent);
+    //write new dir to disk
+    LBAwrite(dir,blocksNeeded,startBlock);
+    //clear old parent from disk
+    int parentClear=(parent[0].Size+(vcb.block_size-1))/vcb.block_size;
+    deallocateSpace(&vcb,parent[0].location,parentClear);
+    //set parent in memory to new parent 
+    parent=&dir[0];
+
+    }
+    return found;//return the available index
+
+}
 int fs_mkDir(char * pathname, mode_t mode){
     ppInfo* dirInfo=malloc(sizeof(ppInfo));
     int infoStatus=ParsePath(pathname,dirInfo);
     if(dirInfo->index!=-1){
         exit(EXIT_FAILURE);
     }
-
-    return -1;
+    //init new dir 
+    int bytesNeeded=10*sizeof(DirectoryEntry);
+	int blocksNeeded=(bytesNeeded+(vcb.block_size-1))/vcb.block_size;
+	bytesNeeded=blocksNeeded*vcb.block_size;
+	int actualDirEntries=bytesNeeded/sizeof(DirectoryEntry);
+	DirectoryEntry* dir=malloc(bytesNeeded);
+    int startBlock=allocateSpace(&vcb, blocksNeeded); 
+	for(int i=0;i<actualDirEntries;i++){
+		dir[i].name[0]='\0';
+	}
+    strcpy(dir[0].name,".");
+	dir[0].Size=actualDirEntries*sizeof(DirectoryEntry);
+	dir[0].location=startBlock;
+	dir[0].type=TYPE_DIRECTORY;
+	time_t t =time(NULL);
+	dir[0].creation_time=t;
+	dir[0].accessed=t;
+	dir[0].modified=t;
+    //parent dir
+    strcpy(dir[1].name,"..");
+	dir[1].Size=dirInfo->parent->Size;
+	dir[1].location=dirInfo->parent->location;
+	dir[1].type=dirInfo->parent->type;
+	dir[1].creation_time=dirInfo->parent->creation_time;
+	dir[1].modified=dirInfo->parent->modified;
+	dir[1].accessed=dirInfo->parent->accessed;
+    //now copy new dir in to parent 
+    int index = findUnusedEntry(dirInfo->parent);
+    memcpy(&dirInfo->parent[index],&dir[0],sizeof(DirectoryEntry));
+    int parentWrite=(dirInfo->parent[0].Size+(vcb.block_size-1))/vcb.block_size;
+    dirInfo->parent[index].name =dirInfo->lastElement;
+    //write parent changes to disk
+    LBAwrite(dirInfo->parent,parentWrite,dirInfo->parent[0].location);
+    //write new dir to disk
+    LBAwrite(dir,blocksNeeded,startBlock);
+	free(dir);
+	return startBlock;
 }
 int ParsePath(char* path,ppInfo* ppi){
     char* saveptr;
@@ -49,7 +131,7 @@ int ParsePath(char* path,ppInfo* ppi){
         //if not root then relative
         startdir=cwd;
     }
-    DirectoryEntry* parent;
+    DirectoryEntry* parent=startdir;
     char* token1 = strtok_r(path,"/",&saveptr);
     if (token1 == NULL){
 		{
