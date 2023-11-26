@@ -37,12 +37,13 @@ int initFileSystem (uint64_t numberOfBlocks, uint64_t blockSize)
 	/* TODO: Add any code you need to initialize your file system. */
 
 	// Initialize the Volume
-    
-    vcb.fs_size = numberOfBlocks * blockSize;
-    vcb.block_size = blockSize;
+  
    
+    if(initializeVCB(vcb, numberOfBlocks * blockSize, blockSize)!=0){
+        printf("Error Initializing Volume Control\n");
+        return -1;
+    }
 
-    //printf("Writing Volume to disk\n"); 
     // Write the block to disk
     if (LBAwrite(&vcb, 1, SUPERBLOCK_POSITION) != 1) {
         printf("Error writing superblock\n");
@@ -51,12 +52,10 @@ int initFileSystem (uint64_t numberOfBlocks, uint64_t blockSize)
 
     //printf("Setting up and writing Bitmap\n");
     // Initialize and write the bitmap
-    char bitmap[numberOfBlocks];
-    memset(bitmap, 0, numberOfBlocks);  // Initially, all blocks are free
-    bitmap[SUPERBLOCK_POSITION] = 1;  // The VCB is occupied
-    bitmap[BITMAP_POSITION] = 1;      // Bitmap block is occupied
-    bitmap[ROOT_DIR_POSITION] = 1;    // Root directory block is occupied
-    if (LBAwrite(bitmap, 1, BITMAP_POSITION) != 1) {
+    int bytesNeeded=(numberOfBlocks / 8)+((numberOfBlocks % 8)!=0);
+    bitmap=malloc(bytesNeeded);
+    int blocksNeeded=(bytesNeeded+(vcb->block_size-1))/vcb->block_size;
+    if (LBAwrite(bitmap,blocksNeeded,BITMAP_POSITION) != 1) {
         printf("Error writing bitmap\n");
         return -1;
     }
@@ -64,8 +63,8 @@ int initFileSystem (uint64_t numberOfBlocks, uint64_t blockSize)
      printf("Initializing Root Directory\n");
     // Initialize the root directory
     rootLocation=initRootDir(9,rootDirectory, blockSize,&vcb);
-    vcb.bitmap_block = BITMAP_POSITION;
-    vcb.root_dir_block = rootLocation;
+    vcb->bitmap_block = BITMAP_POSITION;
+    vcb->root_dir_block = rootLocation;
     printf("\n%d\n",rootLocation);
     //printf("File System Initialization Complete\n");
     return 0;  // Successful initialization
@@ -75,20 +74,21 @@ int initFileSystem (uint64_t numberOfBlocks, uint64_t blockSize)
 // Initialization of the VCB including the free space parameters
 int initializeVCB(VCB* vcb, uint64_t file_system_size, uint64_t size_of_block) {
     if (!vcb) return -1;  // handle null pointer error, return an error code
-
+    vcb=malloc(sizeof(VCB));
     vcb->fs_size = file_system_size;
     vcb->block_size = size_of_block;
 
+    
     // Assuming some initial setup values for illustration.
-    vcb->bitmap_block = 2;  // for instance
-    vcb->root_dir_block = 1;  // for instance
+    //vcb->bitmap_block = 2;  // for instance
+   // vcb->root_dir_block = 1;  // for instance
 
     // Free space management initialization.
     uint64_t total_blocks = file_system_size / size_of_block;
 
     vcb->total_free_blocks = total_blocks;
-    vcb->first_free_block = 0;  
-    vcb->last_free_block = total_blocks - 1;
+   // vcb->first_free_block = 0;  
+    //vcb->last_free_block = total_blocks - 1;
 
     return 0;  // success indication
 }
@@ -168,6 +168,8 @@ int deallocateSpace(VCB* vcb, uint64_t start_block, uint64_t blocks_to_free) {
 	
 void exitFileSystem ()
 	{
+    free(vcb);
+    free(bitmap);
 	printf ("System exiting\n");
 	}
 

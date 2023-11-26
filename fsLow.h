@@ -111,7 +111,8 @@ int deallocateSpace(VCB*, uint64_t , uint64_t);
 
 DirectoryEntry* rootDirectory=NULL;
 DirectoryEntry* cwd=NULL;//placeholder for parsepath test 
-VCB vcb;
+VCB* vcb;
+char* bitmap;
 
 
 

@@ -40,7 +40,7 @@ int findUnusedEntry(DirectoryEntry *parent ){
     int newSize=(originalsize+sizeof(DirectoryEntry));
     //init a new directory array
      DirectoryEntry* dir=malloc(newSize);
-    int blocksNeeded=((newSize)+(vcb.block_size-1))/vcb.block_size;
+    int blocksNeeded=((newSize)+(vcb->block_size-1))/vcb->block_size;
 	int startBlock=allocateSpace(&vcb, blocksNeeded); 
     memcpy(dir,parent,originalsize);// Copy parent
     //update new array
@@ -57,12 +57,12 @@ int findUnusedEntry(DirectoryEntry *parent ){
             grandParent[i].location=startBlock;
         }
 	}
-    LBAwrite(grandParent,grandParent->Size/vcb.block_size,grandParent->location);
+    LBAwrite(grandParent,grandParent->Size/vcb->block_size,grandParent->location);
     free(grandParent);
     //write new dir to disk
     LBAwrite(dir,blocksNeeded,startBlock);
     //clear old parent from disk
-    int parentClear=(parent[0].Size+(vcb.block_size-1))/vcb.block_size;
+    int parentClear=(parent[0].Size+(vcb->block_size-1))/vcb->block_size;
     deallocateSpace(&vcb,parent[0].location,parentClear);
     //set parent in memory to new parent 
     parent=&dir[0];
@@ -79,8 +79,8 @@ int fs_mkDir(char * pathname, mode_t mode){
     }
     //init new dir 
     int bytesNeeded=10*sizeof(DirectoryEntry);
-	int blocksNeeded=(bytesNeeded+(vcb.block_size-1))/vcb.block_size;
-	bytesNeeded=blocksNeeded*vcb.block_size;
+	int blocksNeeded=(bytesNeeded+(vcb->block_size-1))/vcb->block_size;
+	bytesNeeded=blocksNeeded*vcb->block_size;
 	int actualDirEntries=bytesNeeded/sizeof(DirectoryEntry);
 	DirectoryEntry* dir=malloc(bytesNeeded);
     int startBlock=allocateSpace(&vcb, blocksNeeded); 
@@ -106,7 +106,7 @@ int fs_mkDir(char * pathname, mode_t mode){
     //now copy new dir in to parent 
     int index = findUnusedEntry(dirInfo->parent);
     memcpy(&dirInfo->parent[index],&dir[0],sizeof(DirectoryEntry));
-    int parentWrite=(dirInfo->parent[0].Size+(vcb.block_size-1))/vcb.block_size;
+    int parentWrite=(dirInfo->parent[0].Size+(vcb->block_size-1))/vcb->block_size;
     dirInfo->parent[index].name =dirInfo->lastElement;
     //write parent changes to disk
     LBAwrite(dirInfo->parent,parentWrite,dirInfo->parent[0].location);
@@ -196,8 +196,8 @@ enum FileType GetType(DirectoryEntry* child){
 }
 DirectoryEntry* LoadDir(DirectoryEntry* child){
     int bytesNeeded=child->Size;
-	int blocksNeeded=(bytesNeeded+(vcb.block_size-1))/vcb.block_size;
-    DirectoryEntry* buffer=malloc( blocksNeeded*vcb.block_size);
+	int blocksNeeded=(bytesNeeded+(vcb->block_size-1))/vcb->block_size;
+    DirectoryEntry* buffer=malloc( blocksNeeded*vcb->block_size);
     if(blocksNeeded!=LBAread(buffer,blocksNeeded,child->location)){
         exit(EXIT_FAILURE);
     }
