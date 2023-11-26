@@ -101,8 +101,9 @@ typedef struct VCB{
 	uint64_t bitmap_block;  // Block number of the bitmap
 	uint64_t root_dir_block; // Block number of the root directory
 	uint64_t total_free_blocks;
-	uint64_t first_free_block;
-	uint64_t last_free_block;
+    uint64_t total_blocks;
+	//uint64_t first_free_block;
+	//uint64_t last_free_block;
 }VCB;
 int allocateSpace(VCB*,uint64_t);
 int initRootDir(int ,DirectoryEntry*,uint64_t,VCB* );
@@ -113,7 +114,12 @@ DirectoryEntry* rootDirectory=NULL;
 DirectoryEntry* cwd=NULL;//placeholder for parsepath test 
 VCB* vcb;
 char* bitmap;
-
+//bitmap helpers
+int find_contiguous_space(int n);
+int find_free_block();
+int check_bit(int i);
+void set_bit(int i);
+void clear_bit(int i);
 
 
 

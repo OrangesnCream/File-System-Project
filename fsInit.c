@@ -84,9 +84,9 @@ int initializeVCB(VCB* vcb, uint64_t file_system_size, uint64_t size_of_block) {
    // vcb->root_dir_block = 1;  // for instance
 
     // Free space management initialization.
-    uint64_t total_blocks = file_system_size / size_of_block;
+    vcb->total_blocks = file_system_size / size_of_block;
 
-    vcb->total_free_blocks = total_blocks;
+    vcb->total_free_blocks = vcb->total_blocks;
    // vcb->first_free_block = 0;  
     //vcb->last_free_block = total_blocks - 1;
 
@@ -143,15 +143,14 @@ int allocateSpace(VCB* vcb, uint64_t blocks_required) {
     if (!vcb || blocks_required == 0 || vcb->total_free_blocks < blocks_required) 
 	    return -1; // error handling
 
-    uint64_t allocated_block_start = vcb->first_free_block;
-
-    // Update VCB free space info
-    vcb->first_free_block += blocks_required;
-    vcb->total_free_blocks -= blocks_required;
-
-    // Boundary check
-    if (vcb->first_free_block > vcb->last_free_block) {
-        vcb->first_free_block = vcb->last_free_block + 1;
+    uint64_t allocated_block_start = find_contiguous_space(blocks_required);
+    if (allocated_block_start == -1) {
+        printf("Allocation failed\n");
+        return;
+    }
+     for (int i = 0; i < blocks_required; i++) {
+        // Set the bit at index i to 1 (occupied)
+        set_bit( allocated_block_start + i);
     }
 
     return allocated_block_start; // returns the block number of the start of allocated space
@@ -159,12 +158,101 @@ int allocateSpace(VCB* vcb, uint64_t blocks_required) {
 
 // Releasing space 
 int deallocateSpace(VCB* vcb, uint64_t start_block, uint64_t blocks_to_free) {
-    if (!vcb || start_block > vcb->last_free_block || blocks_to_free == 0) return -1; // error handling
-    
-    vcb->total_free_blocks += blocks_to_free;
+    if (!vcb || start_block > vcb->total_blocks || blocks_to_free == 0||blocks_to_free<1
+    ||start_block+blocks_to_free>vcb->total_blocks){ 
+        return -1; // error handling
+    }
+    for (int i = 0; i < blocks_to_free; i++) {
+        // Clear the bit at index i to 0 (free)
+        clear_bit(start_block+ i);
+    }
     return 0; // indicates successful deallocation
 }
-	
+//BITMAP HELPERS
+void clear_bit(int i) {
+    // Check if the index is valid
+    if (i < 0 || i >= vcb->total_blocks) {
+        printf("Invalid index\n");
+        return;
+    }
+    // Clear the bit at index i to 0
+    bitmap[i / 8] &= ~(1 << (i % 8));
+    // Increment the number of free blocks
+    vcb->total_free_blocks++;
+}
+
+void set_bit(int i) {
+    // Check if the index is valid
+    if (i < 0 || i >= vcb->total_blocks) {
+        printf("Invalid index\n");
+        return;
+    }
+    // Set the bit at index i to 1
+    bitmap[i / 8] |= (1 << (i % 8));
+    // Decrement the number of free blocks
+    vcb->total_free_blocks--;
+}
+int check_bit(int i) {
+    // Check if the index is valid
+    if (i < 0 || i >= vcb->total_blocks) {
+        printf("Invalid index\n");
+        return -1;
+    }
+    // Check if the bit at index i is 1 or 0 using AND
+    if (bitmap[i / 8] & (1 << (i % 8))) {
+        // The bit is 1, the block is occupied
+        return 1;
+    } else {
+        // The bit is 0, the block is free
+        return 0;
+    }
+}
+int find_free_block() {
+    // Loop through the bitmap array
+    for (int i = 0; i < vcb->total_blocks; i++) {
+        // Check if the bit at index i is 0 (free)
+        if (check_bit(i) == 0) {
+            // Return the index of the free block
+            return i;
+        }
+    }
+    // No free block found
+    return -1;
+}
+int find_contiguous_space( int n) {
+    // Check if the requested space is valid
+    if (n < 1 || n > vcb->total_blocks) {
+        printf("Invalid space\n");
+        return -1;
+    }
+    // Check if there are enough free blocks
+    if (n > vcb->total_free_blocks) {
+        printf("Not enough free space\n");
+        return -1;
+    }
+    // Loop through the bitmap array
+    for (int i = 0; i < vcb->total_blocks - n + 1; i++) {
+        // Assume the space is available
+        int available = 1;
+        // Loop through the next n bits
+        for (int j = 0; j < n; j++) {
+            // Check if the bit at index i + j is 1 (occupied)
+            if (check_bit(i + j) == 1) {
+                // The space is not available
+                available = 0;
+                // Break the inner loop
+                break;
+            }
+        }
+        // Check if the space is available
+        if (available == 1) {
+            // Return the index of the first free block in the space
+            return i;
+        }
+    }
+    // No contiguous space found
+    return -1;
+}
 	
 void exitFileSystem ()
 	{
