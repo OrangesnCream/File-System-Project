@@ -82,36 +82,71 @@ b_io_fd b_open (char * filename, int flags)
 
 
 // Interface to seek function	
-int b_seek (b_io_fd fd, off_t offset, int whence)
-	{
+int b_seek (b_io_fd fd, off_t offset, int whence) {
+
 	if (startup == 0) b_init();  //Initialize our system
 
 	// check that fd is between 0 and (MAXFCBS-1)
-	if ((fd < 0) || (fd >= MAXFCBS))
+	if ((fd < 0) || (fd >= MAXFCBS) || fcbArray[fd].buf == NULL)
 		{
-		return (-1); 					//invalid file descriptor
+		return -1; 		//invalid file descriptor
 		}
 		
-		
-	return (0); //Change this
+	// Calculate new file position
+	int newpos;
+	switch (whence) {
+	case SEEK_SET:
+		newpos = offset;
+		break;
+	case SEEK_CUR:
+		newpos = fcbArray[fd].index + offset;
+		break;
+	case SEEK_END:
+		newpos = fcbArray[fd].buflen + offset;
+		break;
+	default:
+		return -1;  // Invalid 'whence' parameter
 	}
+
+	// Check for out-of-bounds position
+	if (newpos < 0 || newpos > fcbArray[fd].buflen) {
+		return -1;  // Seeking out of bounds
+	}
+
+	fcbArray[fd].index = newpos;  // Update the file position
+	return newpos;
+		
+}// b_seek()
 
 
 
 // Interface to write function	
-int b_write (b_io_fd fd, char * buffer, int count)
-	{
+int b_write (b_io_fd fd, char * buffer, int count) {
 	if (startup == 0) b_init();  //Initialize our system
 
 	// check that fd is between 0 and (MAXFCBS-1)
-	if ((fd < 0) || (fd >= MAXFCBS))
+	if ((fd < 0) || (fd >= MAXFCBS) || fcbArray[fd].buf == NULL)
 		{
 		return (-1); 					//invalid file descriptor
 		}
 		
-		
-	return (0); //Change this
+	// Ensure buffer is large enough
+	if (fcbArray[fd].buflen < fcbArray[fd].index + count) {
+		fcbArray[fd].buf = (char*)realloc(fcbArray[fd].buf, fcbArray[fd].index + count);
+		if (fcbArray[fd].buf == NULL) {
+			return -1;  // Memory allocation error
+		}
+		fcbArray[fd].buflen = fcbArray[fd].index + count;
 	}
+
+	// Write data to the buffer
+	memcpy(fcbArray[fd].buf + fcbArray[fd].index, buffer, count);
+	fcbArray[fd].index += count;  // Update the current position
+		
+	return count; 
+
+
+}// b_write()
 
 
 
