@@ -65,7 +65,7 @@ int initFileSystem (uint64_t numberOfBlocks, uint64_t blockSize)
     }
      printf("Initializing Root Directory\n");
     // Initialize the root directory
-    rootLocation=initRootDir(9,rootDirectory, blockSize,vcb);
+    rootLocation=initRootDir(9,&rootDirectory, blockSize,vcb);
     vcb->bitmap_block = BITMAP_POSITION;
     vcb->root_dir_block = rootLocation;
     printf("\n%d\n",rootLocation);
@@ -100,7 +100,7 @@ int initializeVCB(VCB* vcb, uint64_t file_system_size, uint64_t size_of_block) {
 
 
 
-int initRootDir(int defaultEntries,DirectoryEntry *parent,uint64_t blockSize,VCB* vcb){
+int initRootDir(int defaultEntries,DirectoryEntry **parent,uint64_t blockSize,VCB* vcb){
 	int bytesNeeded=defaultEntries*sizeof(DirectoryEntry);
 	int blocksNeeded=(bytesNeeded+(blockSize-1))/blockSize;
 	bytesNeeded=blocksNeeded*blockSize;
@@ -120,8 +120,8 @@ int initRootDir(int defaultEntries,DirectoryEntry *parent,uint64_t blockSize,VCB
 	dir[0].accessed=t;
 	dir[0].modified=t;
 	DirectoryEntry *p=&dir[0];
-	if (parent!=NULL){
-		p=parent;
+	if (*parent!=NULL){
+		p=*parent;
 	}else{
 		p=&dir[0];
 	}
@@ -132,11 +132,18 @@ int initRootDir(int defaultEntries,DirectoryEntry *parent,uint64_t blockSize,VCB
 	dir[1].creation_time=p->creation_time;
 	dir[1].modified=p->modified;
 	dir[1].accessed=p->accessed;
-
+    *parent=dir;
+    if (parent!=NULL){
+		printf("\nyay");
+	}else{
+		printf("\nFUUUUUUUUUUUUUUUUUUUUUUUCK");
+	}
 	LBAwrite(dir,blocksNeeded,startBlock);
+
+    
 	free(dir);
 
-
+   
 	return startBlock;
 }
 

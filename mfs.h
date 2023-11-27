@@ -108,10 +108,10 @@ typedef struct VCB{
 	//uint64_t last_free_block;
 }VCB;
 int allocateSpace(VCB*,uint64_t);
-int initRootDir(int ,DirectoryEntry*,uint64_t,VCB* );
+int initRootDir(int ,DirectoryEntry**,uint64_t,VCB* );
 int initializeVCB(VCB*, uint64_t, uint64_t);
 int deallocateSpace(VCB*, uint64_t , uint64_t);
-
+extern char currentWorkingDir[PATH_MAX];
 DirectoryEntry* rootDirectory;
 DirectoryEntry* cwd;//placeholder for parsepath test 
 VCB* vcb;

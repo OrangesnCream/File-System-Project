@@ -22,7 +22,7 @@
 #include <errno.h>
 
 // Global variable to store the current working directory path
-extern char currentWorkingDir[PATH_MAX]="/";
+char currentWorkingDir[PATH_MAX]="/";
 
 // fs_setcwd 
 int fs_setcwd(char *pathname) {

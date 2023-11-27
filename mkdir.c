@@ -26,7 +26,7 @@
 //fs_mkdir
 int fs_rmdir(const char *pathname){
     ppInfo* dirInfo=malloc(sizeof(ppInfo));
-    int infoStatus=ParsePath(pathname,dirInfo);
+    int infoStatus=ParsePath((char*)pathname,dirInfo);
     if(dirInfo->index==-1){
         exit(EXIT_FAILURE);
     }
@@ -35,7 +35,7 @@ int fs_rmdir(const char *pathname){
             return -3;
     }
     for(int i=0; i<dir->Size/sizeof(DirectoryEntry);i++){
-        if(dir[i].name!='\0'){
+        if(*dir[i].name!='\0'){
             return -1;
         }
     }
@@ -53,7 +53,7 @@ int fs_rmdir(const char *pathname){
     int blocksNeeded=((dir->Size)+(vcb->block_size-1))/vcb->block_size;
     deallocateSpace(vcb,dir->location,blocksNeeded);
     dirInfo->parent[dirInfo->index].name[0]='\0';
-    dirInfo->parent[dirInfo->index].location=NULL;
+    dirInfo->parent[dirInfo->index].location=-1;
     int blocksNeededForParent=((dirInfo->parent[0].Size)+(vcb->block_size-1))/vcb->block_size;
     LBAwrite(dirInfo->parent,blocksNeededForParent,dirInfo->parent[0].location);
     free(dirInfo);
@@ -79,7 +79,7 @@ int findUnusedEntry(DirectoryEntry *parent ){
     //init a new directory array
      DirectoryEntry* dir=malloc(newSize);
     int blocksNeeded=((newSize)+(vcb->block_size-1))/vcb->block_size;
-	int startBlock=allocateSpace(&vcb, blocksNeeded); 
+	int startBlock=allocateSpace(vcb, blocksNeeded); 
     memcpy(dir,parent,originalsize);// Copy parent
     //update new array
     time_t t =time(NULL);
@@ -101,7 +101,7 @@ int findUnusedEntry(DirectoryEntry *parent ){
     LBAwrite(dir,blocksNeeded,startBlock);
     //clear old parent from disk
     int parentClear=(parent[0].Size+(vcb->block_size-1))/vcb->block_size;
-    deallocateSpace(&vcb,parent[0].location,parentClear);
+    deallocateSpace(vcb,parent[0].location,parentClear);
     //set parent in memory to new parent 
     parent=&dir[0];
 
@@ -109,9 +109,14 @@ int findUnusedEntry(DirectoryEntry *parent ){
     return found;//return the available index
 
 }
-int fs_mkDir(char * pathname, mode_t mode){
+int fs_mkdir(const char *pathname, mode_t mode){
     ppInfo* dirInfo=malloc(sizeof(ppInfo));
-    int infoStatus=ParsePath(pathname,dirInfo);
+    if (dirInfo == NULL) {
+    // handle allocation error
+    exit(EXIT_FAILURE);
+    }
+    int infoStatus=ParsePath((char*)pathname,dirInfo);
+    printf("\ninfostat: %d",infoStatus);
     if(dirInfo->index!=-1){
         exit(EXIT_FAILURE);
     }
@@ -120,12 +125,15 @@ int fs_mkDir(char * pathname, mode_t mode){
 	int blocksNeeded=(bytesNeeded+(vcb->block_size-1))/vcb->block_size;
 	bytesNeeded=blocksNeeded*vcb->block_size;
 	int actualDirEntries=bytesNeeded/sizeof(DirectoryEntry);
-	DirectoryEntry* dir=malloc(bytesNeeded);
-    int startBlock=allocateSpace(&vcb, blocksNeeded); 
+	DirectoryEntry* dir=malloc(actualDirEntries*sizeof(DirectoryEntry));
+     
+    int startBlock=allocateSpace(vcb, blocksNeeded); 
+     
 	for(int i=0;i<actualDirEntries;i++){
 		dir[i].name[0]='\0';
 	}
     strcpy(dir[0].name,".");
+    
 	dir[0].Size=actualDirEntries*sizeof(DirectoryEntry);
 	dir[0].location=startBlock;
 	dir[0].type=TYPE_DIRECTORY;
@@ -134,15 +142,27 @@ int fs_mkDir(char * pathname, mode_t mode){
 	dir[0].accessed=t;
 	dir[0].modified=t;
     //parent dir
+
     strcpy(dir[1].name,"..");
-	dir[1].Size=dirInfo->parent->Size;
+    if(rootDirectory==NULL){
+       printf("\nroot is null test\n");
+    }
+	dir[1].Size=dirInfo->parent[0].Size;
+
 	dir[1].location=dirInfo->parent->location;
 	dir[1].type=dirInfo->parent->type;
 	dir[1].creation_time=dirInfo->parent->creation_time;
 	dir[1].modified=dirInfo->parent->modified;
 	dir[1].accessed=dirInfo->parent->accessed;
     //now copy new dir in to parent 
+;
     int index = findUnusedEntry(dirInfo->parent);
+
+    if (index < 0 || index >= actualDirEntries) {
+    // handle invalid index error
+    exit(EXIT_FAILURE);
+    }
+
     memcpy(&dirInfo->parent[index],&dir[0],sizeof(DirectoryEntry));
     int parentWrite=(dirInfo->parent[0].Size+(vcb->block_size-1))/vcb->block_size;
     strcpy(dirInfo->parent[index].name,dirInfo->lastElement);
@@ -186,8 +206,9 @@ int ParsePath(char* path,ppInfo* ppi){
     }
     while(token1!=NULL){
         int index=FindEntryInDir(parent,token1);
-        char* token2=strtok_r(NULL,"/",saveptr);
+        char* token2=strtok_r(NULL,"/",&saveptr);
         if(token2==NULL){
+            
             ppi->parent=parent;
             ppi->index=index;
             ppi->lastElement=strdup(token1);
