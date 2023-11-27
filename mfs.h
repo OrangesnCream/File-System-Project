@@ -20,6 +20,7 @@
 #include <stdbool.h>
 #include <sys/stat.h>
 #include "b_io.h"
+#include <linux/limits.h>
 
 #include <dirent.h>
 #define FT_REGFILE	DT_REG
@@ -71,7 +72,7 @@ int fs_setcwd(char *pathname);   //linux chdir
 int fs_isFile(char * filename);	//return 1 if file, 0 otherwise
 int fs_isDir(char * pathname);		//return 1 if directory, 0 otherwise
 int fs_delete(char* filename);	//removes a file
-#define PATH_MAX 256
+//#define PATH_MAX 256
 
 //This is the structure used by parse path
 typedef struct{
@@ -87,6 +88,8 @@ DirectoryEntry* LoadDir(DirectoryEntry* child);
 int findUserEntry(DirectoryEntry* parent);
 
 int rootLocation;
+
+char currentWorkingDir[PATH_MAX] = "/";
 // This is the strucutre that is filled in from a call to fs_stat
 struct fs_stat
 	{

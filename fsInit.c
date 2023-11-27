@@ -62,7 +62,7 @@ int initFileSystem (uint64_t numberOfBlocks, uint64_t blockSize)
 
      printf("Initializing Root Directory\n");
     // Initialize the root directory
-    rootLocation=initRootDir(9,rootDirectory, blockSize,&vcb);
+    rootLocation=initRootDir(9,rootDirectory, blockSize,vcb);
     vcb->bitmap_block = BITMAP_POSITION;
     vcb->root_dir_block = rootLocation;
     printf("\n%d\n",rootLocation);
@@ -146,7 +146,7 @@ int allocateSpace(VCB* vcb, uint64_t blocks_required) {
     uint64_t allocated_block_start = find_contiguous_space(blocks_required);
     if (allocated_block_start == -1) {
         printf("Allocation failed\n");
-        return;
+        return -1;
     }
      for (int i = 0; i < blocks_required; i++) {
         // Set the bit at index i to 1 (occupied)
