@@ -133,7 +133,7 @@ int cmd_ls (int argcnt, char *argvec[])
 	int c;
 	int fllong;
 	int flall;
-	char cwd[DIRMAX_LEN];
+	char cwd1[DIRMAX_LEN];
 		
 	static struct option long_options[] = 
 		{
@@ -221,7 +221,7 @@ int cmd_ls (int argcnt, char *argvec[])
 		}
 	else   // no pathname/filename specified - use cwd
 		{
-		char * path = fs_getcwd(cwd, DIRMAX_LEN);	//get current working directory
+		char * path = fs_getcwd(cwd1, DIRMAX_LEN);	//get current working directory
 		fdDir * dirp;
 		dirp = fs_opendir (path);
 		return (displayFiles (dirp, flall, fllong));
