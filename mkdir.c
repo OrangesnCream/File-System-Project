@@ -24,6 +24,14 @@
 //fs_isFile
 //fs_isDir
 //fs_mkdir
+int fs_delete(char* filename){
+    //delete file
+    printf("\nfffff\n");
+    return -1;
+}
+
+
+
 int fs_rmdir(const char *pathname){
     ppInfo* dirInfo=malloc(sizeof(ppInfo));
     int infoStatus=ParsePath((char*)pathname,dirInfo);
@@ -34,17 +42,22 @@ int fs_rmdir(const char *pathname){
     if(dir==NULL){
             return -3;
     }
-    for(int i=0; i<dir->Size/sizeof(DirectoryEntry);i++){
-        if(*dir[i].name!='\0'){
+    for(int i=2; i<dir[0].Size/sizeof(DirectoryEntry);i++){
+        if(strcmp(dir[i].name,"")!=0){
+            printf("\nDir not empty: %d\n",i);
             return -1;
         }
     }
     if(dir[1].location==dir[0].location){
+        printf("\ncheck if root location 1 = %d ,",dir[0].location);
+        printf("root location 2= %d \n",dir[1].location);
         return -1;
     }
     if(dir[0].location==cwd[0].location){
+         printf("\nCan not delete CWD");
         return -1;
     }
+    
     //check if its cwd or root 
     // fails if dir is not empty 
     //fails if path is / 
@@ -119,6 +132,10 @@ int fs_mkdir(const char *pathname, mode_t mode){
     
     if(infoStatus==-2){
         printf("\nINVALID PATH\n");
+        return -1;
+    }
+    if(infoStatus==-1){
+        printf("\nNULL PATH\n");
         return -1;
     }
     if(dirInfo->index!=-1){

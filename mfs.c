@@ -24,6 +24,8 @@
 // Global variable to store the current working directory path
 char currentWorkingDir[PATH_MAX]="/";
 
+//ls / and . fails:bug
+
 // fs_setcwd 
 int fs_setcwd(char *pathname) {
 	if (fs_isDir(pathname)) {
