@@ -38,7 +38,7 @@ int initFileSystem (uint64_t numberOfBlocks, uint64_t blockSize)
 
 	// Initialize the Volume
   
-   
+    vcb=malloc(sizeof(VCB));
     if(initializeVCB(vcb, numberOfBlocks * blockSize, blockSize)!=0){
         printf("Error Initializing Volume Control\n");
         return -1;
@@ -55,11 +55,14 @@ int initFileSystem (uint64_t numberOfBlocks, uint64_t blockSize)
     int bytesNeeded=(numberOfBlocks / 8)+((numberOfBlocks % 8)!=0);
     bitmap=malloc(bytesNeeded);
     int blocksNeeded=(bytesNeeded+(vcb->block_size-1))/vcb->block_size;
-    if (LBAwrite(bitmap,blocksNeeded,BITMAP_POSITION) != 1) {
-        printf("Error writing bitmap\n");
+    if (LBAwrite(bitmap,blocksNeeded,BITMAP_POSITION) != blocksNeeded) {
+        printf("Error writing bitmap, size: %d\n", blocksNeeded);
         return -1;
     }
-
+    //set_bit(int i)
+    for(int i=0;i<blocksNeeded+1;i++){
+        set_bit(i);
+    }
      printf("Initializing Root Directory\n");
     // Initialize the root directory
     rootLocation=initRootDir(9,rootDirectory, blockSize,vcb);
@@ -74,7 +77,7 @@ int initFileSystem (uint64_t numberOfBlocks, uint64_t blockSize)
 // Initialization of the VCB including the free space parameters
 int initializeVCB(VCB* vcb, uint64_t file_system_size, uint64_t size_of_block) {
     if (!vcb) return -1;  // handle null pointer error, return an error code
-    vcb=malloc(sizeof(VCB));
+    
     vcb->fs_size = file_system_size;
     vcb->block_size = size_of_block;
 
