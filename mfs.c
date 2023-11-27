@@ -22,12 +22,21 @@
 #include <errno.h>
 
 // Global variable to store the current working directory path
-char currentWorkingDir[PATH_MAX] = "/";
-extern VCB myVCB;
+
 
 // fs_setcwd 
 int fs_setcwd(char *pathname) {
 	if (fs_isDir(pathname)) {
+		ppInfo* dirInfo=malloc(sizeof(ppInfo));
+    int infoStatus=ParsePath(pathname,dirInfo);
+    if(dirInfo->index==-1){
+        exit(EXIT_FAILURE);
+    }
+    DirectoryEntry* dir =LoadDir(&(dirInfo->parent[dirInfo->index]));
+    if(dir==NULL){
+            return -3;
+    }
+	cwd=&dir[0];
 		strncpy(currentWorkingDir, pathname, PATH_MAX);
 		currentWorkingDir[PATH_MAX - 1] = '\0'; // Ensure null termination
 		return 0;
@@ -57,7 +66,7 @@ int fs_stat(const char *path, struct fs_stat *buf) {
 	buf->st_accesstime = entry->accessed;
 	buf->st_modtime = entry->modified;
 	buf->st_createtime = entry->creation_time;
-	buf->st_blksize = myVCB.block_size; // Use block size from VCB
+	buf->st_blksize = vcb->block_size; // Use block size from VCB
 	buf->st_blocks = (entry->Size + buf->st_blksize - 1) / buf->st_blksize; // Calculate block counts
 
 	return 0;

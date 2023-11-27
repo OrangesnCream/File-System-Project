@@ -24,6 +24,44 @@
 //fs_isFile
 //fs_isDir
 //fs_mkdir
+int fs_rmdir(const char *pathname){
+    ppInfo* dirInfo=malloc(sizeof(ppInfo));
+    int infoStatus=ParsePath(pathname,dirInfo);
+    if(dirInfo->index==-1){
+        exit(EXIT_FAILURE);
+    }
+    DirectoryEntry* dir =LoadDir(&(dirInfo->parent[dirInfo->index]));
+    if(dir==NULL){
+            return -3;
+    }
+    for(int i=0; i<dir->Size/sizeof(DirectoryEntry);i++){
+        if(dir[i].name!='\0'){
+            return -1;
+        }
+    }
+    if(dir[1].location==dir[0].location){
+        return -1;
+    }
+    if(dir[0].location==cwd[0].location){
+        return -1;
+    }
+    //check if its cwd or root 
+    // fails if dir is not empty 
+    //fails if path is / 
+    //remove from disk 
+    //remove from parent memory 
+    int blocksNeeded=((dir->Size)+(vcb->block_size-1))/vcb->block_size;
+    deallocateSpace(vcb,dir->location,blocksNeeded);
+    dirInfo->parent[dirInfo->index].name='\0';
+    dirInfo->parent[dirInfo->index].location=NULL;
+    int blocksNeededForParent=((dirInfo->parent[0]->Size)+(vcb->block_size-1))/vcb->block_size;
+    LBAwrite(dirInfo->parent,blocksNeededForParent,dirInfo->parent[0].location);
+    free(dirInfo);
+    return 0;
+}
+
+
+
 int findUnusedEntry(DirectoryEntry *parent ){
     //returns index
     int found=-1;
@@ -113,6 +151,7 @@ int fs_mkDir(char * pathname, mode_t mode){
     //write new dir to disk
     LBAwrite(dir,blocksNeeded,startBlock);
 	free(dir);
+    free(dirInfo);
 	return startBlock;
 }
 int ParsePath(char* path,ppInfo* ppi){
