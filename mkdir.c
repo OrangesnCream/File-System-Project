@@ -312,17 +312,22 @@ fdDir * fs_opendir(const char *pathname) {
 
     // Initialize the fdDir structure with the directory info
     dirp->dirEntryPosition = 0;
-    DirectoryEntry* loadedDir = LoadDir(dirInfo.parent);
+    DirectoryEntry* loadedDir = LoadDir(&dirInfo.parent[dirInfo.index]);
     if (loadedDir == NULL) {
         free(dirp);
         printf("Loading the directory failed\n");
         return NULL;
     }
-
+    dirp->d_reclen=loadedDir[0].Size/sizeof(DirectoryEntry);
+    dirp->directory=loadedDir;
+    dirp->di=malloc(sizeof(fs_diriteminfo));
+    strcpy(dirp->di->d_name,loadedDir[0].name);
+    dirp->di->fileType=loadedDir->type;
+    dirp->di->d_reclen=loadedDir[0].Size/sizeof(DirectoryEntry);
     return dirp;
 }
 
-struct fs_diriteminfo *fs_readdir(fdDir *dirp) 
+fs_diriteminfo *fs_readdir(fdDir *dirp) 
 {
     if (dirp == NULL) {
         printf("Invalid directory pointer\n");
@@ -335,8 +340,11 @@ struct fs_diriteminfo *fs_readdir(fdDir *dirp)
         dirp->dirEntryPosition = 0;
         return NULL;
     }
+    strcpy(dirp->di->d_name,dirp->directory[dirp->dirEntryPosition].name);
+    dirp->di->fileType=dirp->directory->type;
+    dirp->di->d_reclen=dirp->directory[dirp->dirEntryPosition].Size/sizeof(DirectoryEntry);
 
-    struct fs_diriteminfo *dirEntry = &(dirp->di[dirp->dirEntryPosition]);
+    struct fs_diriteminfo *dirEntry = dirp->di;
 
     // Increment the position for the next call to readdir
     dirp->dirEntryPosition++;
