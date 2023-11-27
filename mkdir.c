@@ -52,9 +52,9 @@ int fs_rmdir(const char *pathname){
     //remove from parent memory 
     int blocksNeeded=((dir->Size)+(vcb->block_size-1))/vcb->block_size;
     deallocateSpace(vcb,dir->location,blocksNeeded);
-    dirInfo->parent[dirInfo->index].name='\0';
+    dirInfo->parent[dirInfo->index].name[0]='\0';
     dirInfo->parent[dirInfo->index].location=NULL;
-    int blocksNeededForParent=((dirInfo->parent[0]->Size)+(vcb->block_size-1))/vcb->block_size;
+    int blocksNeededForParent=((dirInfo->parent[0].Size)+(vcb->block_size-1))/vcb->block_size;
     LBAwrite(dirInfo->parent,blocksNeededForParent,dirInfo->parent[0].location);
     free(dirInfo);
     return 0;
@@ -145,7 +145,7 @@ int fs_mkDir(char * pathname, mode_t mode){
     int index = findUnusedEntry(dirInfo->parent);
     memcpy(&dirInfo->parent[index],&dir[0],sizeof(DirectoryEntry));
     int parentWrite=(dirInfo->parent[0].Size+(vcb->block_size-1))/vcb->block_size;
-    dirInfo->parent[index].name =dirInfo->lastElement;
+    strcpy(dirInfo->parent[index].name,dirInfo->lastElement);
     //write parent changes to disk
     LBAwrite(dirInfo->parent,parentWrite,dirInfo->parent[0].location);
     //write new dir to disk

@@ -74,6 +74,60 @@ int fs_isDir(char * pathname);		//return 1 if directory, 0 otherwise
 int fs_delete(char* filename);	//removes a file
 //#define PATH_MAX 256
 
+
+
+
+enum FileType { 
+TYPE_FILE, // regular file 
+TYPE_DIRECTORY // Represents a directory 
+};
+
+typedef struct DirectoryEntry{
+char name[255];	         //name of file
+ uint64_t inode;                   // Unique inode for the file 
+ enum FileType type;          // File or directory
+unsigned int Size;              // the size of the file, not fixed
+time_t creation_time;        // Timestamp of file creation
+time_t modified;	//last modified
+time_t accessed;	//last accessed 
+int location;		//location of file
+
+
+}DirectoryEntry;
+
+#define MAX_DIR_ENTRIES (blockSize / sizeof(DirectoryEntry))
+
+typedef struct VCB{
+	uint64_t fs_size;  // Size of the file system
+	uint64_t block_size;  // Size of each block
+	uint64_t bitmap_block;  // Block number of the bitmap
+	uint64_t root_dir_block; // Block number of the root directory
+	uint64_t total_free_blocks;
+    uint64_t total_blocks;
+	//uint64_t first_free_block;
+	//uint64_t last_free_block;
+}VCB;
+int allocateSpace(VCB*,uint64_t);
+int initRootDir(int ,DirectoryEntry*,uint64_t,VCB* );
+int initializeVCB(VCB*, uint64_t, uint64_t);
+int deallocateSpace(VCB*, uint64_t , uint64_t);
+
+DirectoryEntry* rootDirectory;
+DirectoryEntry* cwd;//placeholder for parsepath test 
+VCB* vcb;
+char* bitmap;
+//bitmap helpers
+int find_contiguous_space(int n);
+int find_free_block();
+int check_bit(int i);
+void set_bit(int i);
+void clear_bit(int i);
+
+
+
+
+
+
 //This is the structure used by parse path
 typedef struct{
 	DirectoryEntry* parent;
@@ -89,7 +143,7 @@ int findUserEntry(DirectoryEntry* parent);
 
 int rootLocation;
 
-char currentWorkingDir[PATH_MAX] = "/";
+
 // This is the strucutre that is filled in from a call to fs_stat
 struct fs_stat
 	{

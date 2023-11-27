@@ -22,7 +22,7 @@
 #include <errno.h>
 
 // Global variable to store the current working directory path
-
+extern char currentWorkingDir[PATH_MAX]="/";
 
 // fs_setcwd 
 int fs_setcwd(char *pathname) {
@@ -57,17 +57,19 @@ char *fs_getcwd(char *buf, size_t size) {
 
 // fs_stat
 int fs_stat(const char *path, struct fs_stat *buf) {
-	DirectoryEntry *entry = findDirectoryEntry(path);
-	if (entry == NULL) {
-		printf("Error: Path does not exit\n");
+	ppInfo* info;
+	int infostatus = ParsePath((char*)path,info);
+
+	if (info->index == -1) {
+		printf("Error: Path does not exist\n");
 		return -1;
 	}
-	buf->st_size = entry->Size;
-	buf->st_accesstime = entry->accessed;
-	buf->st_modtime = entry->modified;
-	buf->st_createtime = entry->creation_time;
+	buf->st_size = info->parent[info->index].Size;
+	buf->st_accesstime = info->parent[info->index].accessed;
+	buf->st_modtime = info->parent[info->index].modified;
+	buf->st_createtime = info->parent[info->index].creation_time;
 	buf->st_blksize = vcb->block_size; // Use block size from VCB
-	buf->st_blocks = (entry->Size + buf->st_blksize - 1) / buf->st_blksize; // Calculate block counts
+	buf->st_blocks = (info->parent[info->index].Size + buf->st_blksize - 1) / buf->st_blksize; // Calculate block counts
 
 	return 0;
 }
