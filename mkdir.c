@@ -116,7 +116,11 @@ int fs_mkdir(const char *pathname, mode_t mode){
     exit(EXIT_FAILURE);
     }
     int infoStatus=ParsePath((char*)pathname,dirInfo);
-    printf("\ninfostat: %d",infoStatus);
+    
+    if(infoStatus==-2){
+        printf("\nINVALID PATH\n");
+        return -1;
+    }
     if(dirInfo->index!=-1){
         exit(EXIT_FAILURE);
     }
@@ -174,7 +178,9 @@ int fs_mkdir(const char *pathname, mode_t mode){
     free(dirInfo);
 	return startBlock;
 }
-int ParsePath(char* path,ppInfo* ppi){
+int ParsePath(char* pathname,ppInfo* ppi){
+    char* path=malloc(PATH_MAX*sizeof(char));
+	strncpy(path,pathname,PATH_MAX);//to avoid path being changed
     char* saveptr;
     //error checks 
     if (path == NULL)

@@ -27,19 +27,21 @@ char currentWorkingDir[PATH_MAX]="/";
 // fs_setcwd 
 int fs_setcwd(char *pathname) {
 	if (fs_isDir(pathname)) {
-		ppInfo* dirInfo=malloc(sizeof(ppInfo));
-    int infoStatus=ParsePath(pathname,dirInfo);
-    if(dirInfo->index==-1){
-		printf("last");
-        exit(EXIT_FAILURE);
-    }
-    DirectoryEntry* dir =LoadDir(&(dirInfo->parent[dirInfo->index]));
-    if(dir==NULL){
-            return -3;
-    }
-	cwd=dir;
-		strncpy(currentWorkingDir, pathname, PATH_MAX);
+		strncpy(currentWorkingDir,pathname, PATH_MAX);
 		currentWorkingDir[PATH_MAX - 1] = '\0'; // Ensure null termination
+
+		ppInfo* dirInfo=malloc(sizeof(ppInfo));
+		int infoStatus=ParsePath(pathname,dirInfo);
+		if(dirInfo->index==-1){
+			printf("last");
+			exit(EXIT_FAILURE);
+		}
+		DirectoryEntry* dir =LoadDir(&(dirInfo->parent[dirInfo->index]));
+		if(dir==NULL){
+				printf("\nNull dir\n");
+				return -3;
+		}
+		cwd=dir;
 		return 0;
 	}else {
 		printf("Error: Path is not a directory\n");
