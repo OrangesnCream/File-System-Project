@@ -30,13 +30,14 @@ int fs_setcwd(char *pathname) {
 		ppInfo* dirInfo=malloc(sizeof(ppInfo));
     int infoStatus=ParsePath(pathname,dirInfo);
     if(dirInfo->index==-1){
+		printf("last");
         exit(EXIT_FAILURE);
     }
     DirectoryEntry* dir =LoadDir(&(dirInfo->parent[dirInfo->index]));
     if(dir==NULL){
             return -3;
     }
-	cwd=&dir[0];
+	cwd=dir;
 		strncpy(currentWorkingDir, pathname, PATH_MAX);
 		currentWorkingDir[PATH_MAX - 1] = '\0'; // Ensure null termination
 		return 0;

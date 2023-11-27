@@ -144,8 +144,8 @@ int fs_mkdir(const char *pathname, mode_t mode){
     //parent dir
 
     strcpy(dir[1].name,"..");
-    if(rootDirectory==NULL){
-       printf("\nroot is null test\n");
+    if(cwd==NULL){
+       printf("\ncwd is null test\n");
     }
 	dir[1].Size=dirInfo->parent[0].Size;
 
@@ -208,7 +208,7 @@ int ParsePath(char* path,ppInfo* ppi){
         int index=FindEntryInDir(parent,token1);
         char* token2=strtok_r(NULL,"/",&saveptr);
         if(token2==NULL){
-            
+
             ppi->parent=parent;
             ppi->index=index;
             ppi->lastElement=strdup(token1);

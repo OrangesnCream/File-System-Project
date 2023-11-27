@@ -69,6 +69,7 @@ int initFileSystem (uint64_t numberOfBlocks, uint64_t blockSize)
     vcb->bitmap_block = BITMAP_POSITION;
     vcb->root_dir_block = rootLocation;
     printf("\n%d\n",rootLocation);
+    cwd=rootDirectory;
     //printf("File System Initialization Complete\n");
     return 0;  // Successful initialization
 }
