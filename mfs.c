@@ -29,6 +29,9 @@ char currentWorkingDir[PATH_MAX]="/";
 // fs_setcwd 
 int fs_setcwd(char *pathname) {
 	if (fs_isDir(pathname)) {
+		if(pathname[0]!='/'){
+			pathname=strcat(currentWorkingDir,pathname);
+		}
 		strncpy(currentWorkingDir,pathname, PATH_MAX);
 		currentWorkingDir[PATH_MAX - 1] = '\0'; // Ensure null termination
 
