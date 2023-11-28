@@ -1,9 +1,9 @@
 /**************************************************************
-* Class:  CSC-415-0#  Fall 2021
-* Names: 
-* Student IDs:
-* GitHub Name:
-* Group Name:
+* Class:  CSC-415-0# Fall 2021
+* Names: Alexander Scott Griffin, Noah Hai, Naw San, Luis Alvarado Rivas
+* Student IDs:916295762, 922492620, 922923089, 920763269
+* GitHub Name: csc415-filesystem-Naw-San
+* Group Name: Plaid
 * Project: Basic File System
 *
 * File: b_io.h
