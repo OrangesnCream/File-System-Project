@@ -38,7 +38,7 @@
 /****   SET THESE TO 1 WHEN READY TO TEST THAT COMMAND ****/
 #define CMDLS_ON	1
 #define CMDCP_ON	0
-#define CMDMV_ON	1
+#define CMDMV_ON	0
 #define CMDMD_ON	1
 #define CMDRM_ON	1
 #define CMDCP2L_ON	0
@@ -93,9 +93,10 @@ static int dispatchcount = sizeof (dispatchTable) / sizeof (dispatch_t);
 int displayFiles (fdDir * dirp, int flall, int fllong)
 	{
 #if (CMDLS_ON == 1)				
-	if (dirp == NULL)	//get out if error
+	if (dirp == NULL){	//get out if error
+		printf("\nnull error in display files\n");
 		return (-1);
-	
+	}
 	struct fs_diriteminfo * di;
 	struct fs_stat statbuf;
 	
@@ -199,8 +200,10 @@ int cmd_ls (int argcnt, char *argvec[])
 		//processing arguments after options
 		for (int k = optind; k < argcnt; k++)
 			{
+				
 			if (fs_isDir(argvec[k]))
 				{
+				
 				fdDir * dirp;
 				dirp = fs_opendir (argvec[k]);
 				displayFiles (dirp, flall, fllong);
@@ -221,6 +224,7 @@ int cmd_ls (int argcnt, char *argvec[])
 		}
 	else   // no pathname/filename specified - use cwd
 		{
+			
 		char * path = fs_getcwd(cwd1, DIRMAX_LEN);	//get current working directory
 		fdDir * dirp;
 		dirp = fs_opendir (path);

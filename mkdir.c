@@ -219,8 +219,10 @@ int ParsePath(char* pathname,ppInfo* ppi){
 		{
 			if(strcmp(path,"/") == 0) 
 			{
+                //root check 
+                //if it's root parsepath returns -2
 				ppi->parent = parent;
-				ppi->index = -1;
+				ppi->index = 0;
 				ppi->lastElement = NULL;
 				return (0);
 			}
@@ -231,7 +233,6 @@ int ParsePath(char* pathname,ppInfo* ppi){
         int index=FindEntryInDir(parent,token1);
         char* token2=strtok_r(NULL,"/",&saveptr);
         if(token2==NULL){
-
             ppi->parent=parent;
             ppi->index=index;
             ppi->lastElement=strdup(token1);
@@ -259,8 +260,12 @@ int ParsePath(char* pathname,ppInfo* ppi){
 int fs_isFile(char * filename){
     ppInfo* dirInfo=malloc(sizeof(ppInfo));
     int result=ParsePath(filename,dirInfo);
-    if(dirInfo->index==-1){
+    if(result<0){
         exit(EXIT_SUCCESS);
+    }
+    if(dirInfo->index==-1){
+        printf("\nDoes not exist");
+        return 0;
     }
     return (GetType(&dirInfo->parent[dirInfo->index])==TYPE_FILE);
 
@@ -268,8 +273,12 @@ int fs_isFile(char * filename){
 int fs_isDir(char * pathname){
     ppInfo* dirInfo=malloc(sizeof(ppInfo));
     int result=ParsePath(pathname,dirInfo);
-    if(dirInfo->index==-1){
+    if(result<0){
         exit(EXIT_SUCCESS);
+    }
+    if(dirInfo->index==-1){
+        printf("\nDoes not exist");
+        return 0;
     }
     return (GetType(&dirInfo->parent[dirInfo->index])==TYPE_DIRECTORY);
     
@@ -313,13 +322,11 @@ fdDir * fs_opendir(const char *pathname) {
         printf("Error parsing path\n");
         return NULL;
     }
-
     // Check if the directory exists
     if (fs_isDir((char *)pathname) == 0) {
-        printf("Directory does not exist\n");
+        printf("fs_opendir:Directory does not exist\n");
         return NULL;
     }
-
     // Allocate and initialize the fdDir structure
     fdDir *dirp = (fdDir *)malloc(sizeof(fdDir));
     if (dirp == NULL) {
