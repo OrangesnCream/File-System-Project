@@ -1,7 +1,9 @@
 /**************************************************************
-* Class:  CSC-415
-* Name: Professor Bierman
-* Student ID: N/A
+* Class:  CSC-415-03 Fall 2023
+* Names: Alexander Scott Griffin, Noah Hai, Naw San, Luis Alvarado Rivas
+* Student IDs:916295762, 922492620, 922923089, 920763269
+* GitHub Name: csc415-filesystem-Naw-San
+* Group Name: Plaid
 * Project: Basic File System
 *
 * File: mfs.h
