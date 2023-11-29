@@ -25,9 +25,19 @@
 //fs_isDir
 //fs_mkdir
 int fs_delete(char* filename){
-    //delete file
-    printf("\nfffff\n");
-    return -1;
+    ppInfo* dirInfo=malloc(sizeof(ppInfo));
+    int infoStatus=ParsePath((char*)filename,dirInfo);
+    if(dirInfo->index==-1){
+        exit(EXIT_FAILURE);
+    }
+    int blocksNeeded=((dirInfo->parent[dirInfo->index].Size)+(vcb->block_size-1))/vcb->block_size;
+    deallocateSpace(vcb,dirInfo->parent[dirInfo->index].location,blocksNeeded);
+    dirInfo->parent[dirInfo->index].name[0]='\0';
+    dirInfo->parent[dirInfo->index].location=-1;
+    int blocksNeededForParent=((dirInfo->parent[0].Size)+(vcb->block_size-1))/vcb->block_size;
+    LBAwrite(dirInfo->parent,blocksNeededForParent,dirInfo->parent[0].location);
+    free(dirInfo);
+    return 0;
 }
 
 
@@ -179,7 +189,7 @@ int fs_mkdir(const char *pathname, mode_t mode){
 ;
     int index = findUnusedEntry(dirInfo->parent);
 
-    if (index < 0 || index >= actualDirEntries) {
+    if (index < 0 || index >= dirInfo->parent->Size/sizeof(DirectoryEntry)) {
     // handle invalid index error
     exit(EXIT_FAILURE);
     }
@@ -262,10 +272,6 @@ int fs_isFile(char * filename){
     int result=ParsePath(filename,dirInfo);
     if(result<0){
         exit(EXIT_SUCCESS);
-    }
-    if(dirInfo->index==-1){
-        printf("\nDoes not exist");
-        return 0;
     }
     return (GetType(&dirInfo->parent[dirInfo->index])==TYPE_FILE);
 

@@ -142,7 +142,7 @@ int ParsePath(char* pathname,ppInfo* ppi);
 int FindEntryInDir(DirectoryEntry* parent, char* name);
 enum FileType GetType(DirectoryEntry* child);
 DirectoryEntry* LoadDir(DirectoryEntry* child);
-int findUserEntry(DirectoryEntry* parent);
+int findUnusedEntry(DirectoryEntry* parent);
 
 int rootLocation;
 
