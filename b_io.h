@@ -28,9 +28,6 @@ int b_close (b_io_fd fd);
 int getLocation(int fd);
 int freeSpace(int fd);
 int getFilePointer(int fd);
-int findEndOfFile(DirectoryEntry* file,char *path);
-DirectoryEntry*  GetFileInfo(char* filename);
-DirectoryEntry*  GetParentInfo(char* filename);
 
 #endif
 

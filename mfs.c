@@ -47,6 +47,7 @@ int fs_setcwd(char *pathname) {
 				return -3;
 		}
 		cwd=dir;
+		free(dirInfo);
 		return 0;
 	}else {
 		printf("Error: Path is not a directory\n");
@@ -65,7 +66,7 @@ char *fs_getcwd(char *buf, size_t size) {
 
 // fs_stat
 int fs_stat(const char *path, struct fs_stat *buf) {
-	ppInfo* info;
+	ppInfo* info=malloc(sizeof(ppInfo));
 	int infostatus = ParsePath((char*)path,info);
 
 	if (info->index == -1) {
@@ -78,6 +79,6 @@ int fs_stat(const char *path, struct fs_stat *buf) {
 	buf->st_createtime = info->parent[info->index].creation_time;
 	buf->st_blksize = vcb->block_size; // Use block size from VCB
 	buf->st_blocks = (info->parent[info->index].Size + buf->st_blksize - 1) / buf->st_blksize; // Calculate block counts
-
+	free(info);
 	return 0;
 }

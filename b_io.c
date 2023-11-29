@@ -135,12 +135,14 @@ b_io_fd b_open (char * filename, int flags)
 	fcbArray[fd].buffer=malloc(B_CHUNK_SIZE+1);
 	fcbArray[fd].parent=GetParentInfo(filename);
 	strcpy(fcbArray[fd].name,filename);
-	if(flags&O_RDONLY==O_RDONLY){
+	if(flags==O_RDONLY){
+		printf("Reading ...\n");
 		fcbArray[fd].mode=O_RDONLY;
 	}else if(flags&O_WRONLY==O_WRONLY){
-		printf("\n in wronly");
+		printf("Writing...\n");
 		fcbArray[fd].mode=O_WRONLY;
 		if(flags&O_TRUNC==O_TRUNC&&fcbArray[fd].fi!=NULL){
+			printf("Truncating...\n");
 			int bytesNeeded=fcbArray[fd].fi->Size;
 			int blocksNeeded=(bytesNeeded+(vcb->block_size-1))/vcb->block_size;
 			bytesNeeded=blocksNeeded*vcb->block_size;
@@ -151,14 +153,13 @@ b_io_fd b_open (char * filename, int flags)
 			free(temp);
 		}
 		if(flags&O_CREAT==O_CREAT&&fcbArray[fd].fi==NULL){
-			printf("\n in creat\n");
+			printf("Creating...\n");
 			ppInfo* dirInfo=malloc(sizeof(ppInfo));
     		if (dirInfo == NULL) {
     		// handle allocation error
    				 exit(EXIT_FAILURE);
    			}
    			 int infoStatus=ParsePath((char*)filename,dirInfo);
-			  
 			if(infoStatus==-2){
 				printf("\nINVALID PATH\n");
 				return -1;
@@ -170,15 +171,16 @@ b_io_fd b_open (char * filename, int flags)
 			if(dirInfo->index!=-1){
 				exit(EXIT_FAILURE);
 			}
+
 			int bytesNeeded=512;
 			int blocksNeeded=(bytesNeeded+(vcb->block_size-1))/vcb->block_size;
 			bytesNeeded=blocksNeeded*vcb->block_size;
 			char * temp =malloc(bytesNeeded);
 			int startBlock=allocateSpace(vcb, blocksNeeded); 
-
+			
 			temp[0]='\0';
 			int index = findUnusedEntry(dirInfo->parent);
-
+			printf(" in index %d\n",index);
 			if (index < 0 || index >= dirInfo->parent->Size/sizeof(DirectoryEntry)) {
 				// handle invalid index error
 				exit(EXIT_FAILURE);
@@ -192,7 +194,14 @@ b_io_fd b_open (char * filename, int flags)
 			dirInfo->parent[index].creation_time=t;
 			dirInfo->parent[index].accessed=t;
 			dirInfo->parent[index].modified=t;
-
+			LBAwrite(dirInfo->parent,parentWrite,dirInfo->parent[0].location);
+			LBAwrite(temp,blocksNeeded,startBlock);
+			fcbArray[fd].fi = malloc(sizeof(DirectoryEntry));
+			fcbArray[fd].parent = malloc(sizeof(DirectoryEntry));
+			memcpy(fcbArray[fd].fi,dirInfo->parent+index,sizeof(DirectoryEntry));
+			memcpy(fcbArray[fd].parent,dirInfo->parent,sizeof(DirectoryEntry));
+			free(temp);
+			free(dirInfo);
 		}
 	}
 	// This is where you are going to want to call GetFileInfo and b_getFCB
@@ -312,9 +321,13 @@ int b_write (b_io_fd fd, char * buffer, int count) {
 
 	}
 	LBAread(fcbArray[fd].buffer,1,fcbArray[fd].blockInFile);
+
+	
+
 	if(freeSpace(fd)>0){
 		if (count<freeSpace(fd)){
 			memcpy(fcbArray[fd].buffer,buffer,count);
+
 			bytesWritten+=count;
 		}else{
 			memcpy(fcbArray[fd].buffer,buffer,freeSpace(fd));
@@ -330,11 +343,13 @@ int b_write (b_io_fd fd, char * buffer, int count) {
 		count-=bytesWritten;
 	}
 	if(count>0){
+		
 		memcpy(fcbArray[fd].buffer,buffer,count);
 		bytesWritten+=count;
 		LBAwrite(fcbArray[fd].buffer,1,fcbArray[fd].blockInFile);
 	}
 	fcbArray[fd].buffer[fcbArray[fd].byteInBuffer+1]='\0';
+	
 
 		
 	return bytesWritten;
@@ -378,7 +393,7 @@ int b_read (b_io_fd fd, char * buffer, int count)
 		}
 	// Your Read code here - the only function you call to get data is LBAread.
 	// Track which byte in the buffer you are at, and which block in the file	
-	if(!((fcbArray[fd].mode&O_RDONLY)==O_RDONLY)){
+	if(!(fcbArray[fd].mode==O_RDONLY)){
 		return -1;
 	}
 	if(fcbArray[fd].blockInFile==0){
@@ -457,8 +472,11 @@ int getFilePointer(int fd){
 int b_close (b_io_fd fd)
 	{
 	//*** TODO ***//  Release any resources
-	free(fcbArray[fd].fi);
+	//free(fcbArray[fd].fi);
+	//free(fcbArray[fd].parent);
 	fcbArray[fd].fi=NULL;
+	fcbArray[fd].parent=NULL;
+	
 	fcbArray[fd].blockInFile=0;
 	fcbArray[fd].byteInBuffer=0;
 	free(fcbArray[fd].buffer);

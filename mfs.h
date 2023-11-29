@@ -162,5 +162,11 @@ struct fs_stat
 
 int fs_stat(const char *path, struct fs_stat *buf);
 
+//file helper functions 
+int findEndOfFile(DirectoryEntry* file,char *path);
+DirectoryEntry*  GetFileInfo(char* filename);
+DirectoryEntry*  GetParentInfo(char* filename);
+
+
 #endif
 

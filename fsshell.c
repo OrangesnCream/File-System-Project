@@ -355,6 +355,7 @@ int cmd_cp (int argcnt, char *argvec[])
 		b_write (testfs_dest_fd, buf, readcnt);
 		} while (readcnt == BUFFERLEN);
 	b_close (testfs_src_fd);
+	
 	b_close (testfs_dest_fd);
 #endif
 	return 0;
