@@ -310,7 +310,7 @@ int b_write (b_io_fd fd, char * buffer, int count) {
 		char* temp=malloc((fcbArray[fd].fi->Size/B_CHUNK_SIZE)*B_CHUNK_SIZE);
 		LBAread(temp,(fcbArray[fd].fi->Size/B_CHUNK_SIZE)+((fcbArray[fd].fi->Size%B_CHUNK_SIZE)!=0),fcbArray[fd].fi->location);
 		deallocateSpace(vcb,fcbArray[fd].fi->location,(fcbArray[fd].fi->Size/B_CHUNK_SIZE)+((fcbArray[fd].fi->Size%B_CHUNK_SIZE)!=0));
-		
+		//printf("write more space\n");
 		int startBlock=allocateSpace(vcb, blocksNeeded); 
 		fcbArray[fd].fi->Size=bytesNeeded;
 		fcbArray[fd].fi->location=startBlock;
@@ -325,12 +325,17 @@ int b_write (b_io_fd fd, char * buffer, int count) {
 	
 
 	if(freeSpace(fd)>0){
+		//printf("fill old buffer \n");
 		if (count<freeSpace(fd)){
+			//printf("fill old buffer1 \n");
 			memcpy(fcbArray[fd].buffer,buffer,count);
+			//printf("fill old buffer1 \n");
 
 			bytesWritten+=count;
 		}else{
+			//printf("fill old buffer2 \n");
 			memcpy(fcbArray[fd].buffer,buffer,freeSpace(fd));
+			//printf("fill old buffer2 \n");
 			bytesWritten+=freeSpace(fd);
 		}
 		fcbArray[fd].byteInBuffer=0;
@@ -338,12 +343,13 @@ int b_write (b_io_fd fd, char * buffer, int count) {
 		count-=bytesWritten;
 	}
 	if(count>B_CHUNK_SIZE&&fcbArray[fd].byteInBuffer==0){
+		//printf("fill big chunk\n");
 		fcbArray[fd].blockInFile+=LBAwrite(buffer+bytesWritten,count/B_CHUNK_SIZE,fcbArray[fd].blockInFile);
 		bytesWritten+=count/B_CHUNK_SIZE;
 		count-=bytesWritten;
 	}
 	if(count>0){
-		
+		//printf("copy remanining \n");
 		memcpy(fcbArray[fd].buffer,buffer,count);
 		bytesWritten+=count;
 		LBAwrite(fcbArray[fd].buffer,1,fcbArray[fd].blockInFile);
